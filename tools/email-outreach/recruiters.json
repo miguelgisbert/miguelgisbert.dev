@@ -1,0 +1,8 @@
+[
+  { "name": "Oliver James", "email": "london@oliverjames.com", "lang": "en", "country": "UK" },
+  { "name": "La Fosse", "email": "info@lafosse.com", "lang": "en", "country": "UK" },
+  { "name": "Burns Sheehan", "email": "hello@burnssheehan.co.uk", "lang": "en", "country": "UK" },
+  { "name": "Trust in SODA", "email": "info@trustinsoda.com", "lang": "en", "country": "UK" },
+  { "name": "Salt", "email": "hello@welovesalt.com", "lang": "en", "country": "UK" },
+  { "name": "Understanding Recruitment", "email": "info@understandingrecruitment.com", "lang": "en", "country": "UK" }
+]

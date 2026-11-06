@@ -12,14 +12,14 @@ type Item = {
   count?: number;
 };
 
-export function AdminNav({ pending, suppressed }: { pending: number; suppressed: number }) {
+export function AdminNav({ pending, suppressed, outreachDue }: { pending: number; suppressed: number; outreachDue: number }) {
   const pathname = usePathname();
   const items: Item[] = [
     { href: '/admin', label: 'Panell', icon: 'dashboard' },
     { href: '/admin/leads', label: 'Leads', icon: 'leads', count: pending },
+    { href: '/admin/outreach', label: 'Contactes', icon: 'target', count: outreachDue },
     { href: '/admin/suppression', label: 'Supressió', icon: 'shield', count: suppressed },
     { href: '/admin/templates', label: 'Plantilles', icon: 'template' },
-    { href: '/admin/targets', label: 'Dianes', icon: 'target' },
   ];
 
   const isActive = (href: string) =>

@@ -81,13 +81,14 @@ export async function collectLeadsAction() {
   }
   const sql = getSql();
   try {
-    // Mateixa lògica que el cron de les 10:00, sense enviar res.
+    // Mateixa lògica que el cron de les 12:00, sense enviar res.
     const result = await collectLeads(sql, config);
     revalidateLeads();
     return {
       ok: true,
       inserted: result.inserted,
       noEmail: result.noEmail,
+      skippedFiltered: result.skippedFiltered,
       review: result.review,
       platform: result.platform,
       skippedCooldown: result.skippedCooldown,

@@ -55,8 +55,7 @@ export default async function AdminHome() {
         <div>
           <h1>Panell</h1>
           <p className="adm-sub">
-            Ofertes freelance filtrades, contactes verificats i enviament controlat. Cada matí de dilluns a
-            divendres: cerca de leads nous a les 10:00 i enviament a les 10:30.
+            Ofertes remotes filtrades, contactes verificats i enviament controlat. Cada divendres: cerca de leads de la darrera setmana i enviament a les 12:00.
           </p>
         </div>
         <div className="adm-head-actions">
@@ -77,7 +76,7 @@ export default async function AdminHome() {
                 Enviament d’avui
               </h2>
               <p className="adm-card-sub">
-                Resend amb el CV adjunt · enviament a les 10:30 · màxim {DAILY_CAP} emails al dia.
+                Resend amb el CV adjunt · divendres a les 12:00 · màxim {DAILY_CAP} emails al dia.
               </p>
               <div
                 className="adm-progress"
@@ -108,9 +107,9 @@ export default async function AdminHome() {
             <div className="adm-card-head">
               <div>
                 <h2 id="recent-title" className="adm-card-title">
-                  Leads per revisar
+                  Leads pendents
                 </h2>
-                <p className="adm-card-sub">Pendents, ofertes contract sense email i projectes de plataforma.</p>
+                <p className="adm-card-sub">Ofertes que ja passen tots els filtres i estan programades per enviar.</p>
               </div>
               <Link className="adm-quiet-link" href="/admin/leads">
                 Veure tots <AdminIcon name="arrow" size={14} />
@@ -161,7 +160,7 @@ export default async function AdminHome() {
                   <AdminIcon name="leads" size={21} />
                 </span>
                 <strong>Encara cap oferta</strong>
-                L’agent recull ofertes de dilluns a divendres. Pots provar-ho ara amb{' '}
+                L’agent recull ofertes cada divendres. Pots provar-ho ara amb{' '}
                 <code>npm run outreach:dry</code>, sense enviar res.
               </div>
             )}

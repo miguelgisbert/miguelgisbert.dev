@@ -106,9 +106,8 @@ export default async function LeadsPage({
         <div>
           <h1>Leads</h1>
           <p className="adm-sub">
-            Publicacions de LinkedIn amb email per enviar el CV. Les que són freelance/contract i remotes
-            passen a pendents; la resta queda per revisió manual. La cerca s’executa cada matí de dilluns a
-            divendres a les 10:00.
+            Publicacions de LinkedIn amb email per enviar el CV. Només s’incorporen les que són 100% remotes, del stack adequat i amb instrucció de CV;
+            s’accepten freelance/contract i també full-time. La resta es descarta automàticament. La cerca s’executa cada divendres a les 12:00.
           </p>
         </div>
         <div className="adm-head-actions">
@@ -125,8 +124,7 @@ export default async function LeadsPage({
         <AdminIcon name="shield" size={17} />
         <p>
           <strong>Enviament segur.</strong> Només s’envien emails que apareixen publicats a la descripció de
-          l’oferta i que demanen enviar el CV. Les adreces deduïdes o genèriques sense instrucció queden per
-          revisió manual i no s’envien mai.
+          l’oferta i que demanen enviar el CV. Les adreces deduïdes, genèriques sense contacte nominal o sense instrucció de CV es descarten.
         </p>
       </div>
 
@@ -211,7 +209,7 @@ export default async function LeadsPage({
                       ? 'Prova una altra cerca o neteja el filtre.'
                       : valid
                         ? 'Canvia de pestanya per veure la resta de leads.'
-                        : 'L’agent fa la cerca web cada matí de dilluns a divendres a les 10:00. Per recollir-ne ara, configura una clau de cerca i usa «Cercar nous leads».'}
+                        : 'L’agent fa la cerca web cada divendres a les 12:00. Per recollir-ne ara, configura una clau de cerca i usa «Cercar nous leads».'}
                   </div>
                 </td>
               </tr>

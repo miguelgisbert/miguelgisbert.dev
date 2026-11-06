@@ -105,6 +105,45 @@ CREATE TABLE IF NOT EXISTS sent_emails (
 CREATE UNIQUE INDEX IF NOT EXISTS sent_emails_email_uniq ON sent_emails (lower(email));
 CREATE INDEX IF NOT EXISTS sent_emails_domain_idx ON sent_emails (lower(domain));
 
+CREATE TABLE IF NOT EXISTS outreach_contacts (
+  id             serial PRIMARY KEY,
+  kind           text NOT NULL DEFAULT 'agency',
+  company        text NOT NULL,
+  contact_name   text,
+  email          text NOT NULL,
+  domain         text,
+  website        text,
+  country        text,
+  lang           text NOT NULL DEFAULT 'en',
+  status         text NOT NULL DEFAULT 'new',
+  notes          text,
+  response       text,
+  last_contact_at timestamptz,
+  next_follow_up date,
+  resend_id      text,
+  sent_at        timestamptz,
+  created_at     timestamptz NOT NULL DEFAULT now(),
+  updated_at     timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS outreach_contacts_email_uniq ON outreach_contacts (lower(email));
+CREATE INDEX IF NOT EXISTS outreach_contacts_status_idx ON outreach_contacts (status);
+CREATE INDEX IF NOT EXISTS outreach_contacts_follow_up_idx ON outreach_contacts (next_follow_up);
+
+CREATE TABLE IF NOT EXISTS outreach_messages (
+  id          serial PRIMARY KEY,
+  contact_id  int NOT NULL REFERENCES outreach_contacts(id) ON DELETE CASCADE,
+  direction   text NOT NULL DEFAULT 'outbound',
+  subject     text,
+  body        text,
+  body_html   text,
+  resend_id   text,
+  scheduled_at timestamptz,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE outreach_messages ADD COLUMN IF NOT EXISTS scheduled_at timestamptz;
+CREATE INDEX IF NOT EXISTS outreach_messages_contact_idx ON outreach_messages (contact_id, created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS outreach_messages_resend_uniq ON outreach_messages (resend_id) WHERE resend_id IS NOT NULL;
+
 CREATE TABLE IF NOT EXISTS templates (
   id         serial PRIMARY KEY,
   key        text NOT NULL UNIQUE,

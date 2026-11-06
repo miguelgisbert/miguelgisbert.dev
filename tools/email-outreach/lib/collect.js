@@ -6,7 +6,7 @@ import {
   insertLead,
 } from './db.js';
 import { makeEvaluator } from './evaluate.js';
-import { discoverEmail } from './scrape.js';
+import { discoverEmail, hasNamedContact } from './scrape.js';
 import { collect as collectLinkedIn } from './sources/linkedin.js';
 
 /**
@@ -16,7 +16,7 @@ import { collect as collectLinkedIn } from './sources/linkedin.js';
  * @param {import('postgres').Sql} sql
  * @param {object} config
  * @param {object} [overrides]
- * @returns {Promise<{inserted: number, afterDedupe: number, skippedKnown: number, skippedCooldown: number, skippedDuplicateEmail: number, noEmail: number, review: number, platform: number}>}
+ * @returns {Promise<{inserted: number, afterDedupe: number, skippedKnown: number, skippedCooldown: number, skippedDuplicateEmail: number, skippedFiltered: number, noEmail: number, review: number, platform: number}>}
  */
 export async function collectLeads(sql, config, overrides = {}) {
   const cfg = { ...config, ...overrides };
@@ -32,6 +32,7 @@ export async function collectLeads(sql, config, overrides = {}) {
   let skippedDuplicateEmail = 0;
   let noEmail = 0;
   let review = 0;
+  let skippedFiltered = 0;
 
   for (const lead of leads) {
     if (inserted >= cfg.maxNewLeadsPerRun) break;
@@ -63,21 +64,21 @@ export async function collectLeads(sql, config, overrides = {}) {
         skippedDuplicateEmail += 1;
         continue;
       }
+      // Només entren a la DB les ofertes que ja compleixen TOT el filtre:
+      // freelance/contract, 100% remotes, stack compatible i instrucció de CV.
+      // La resta es descarta sense generar cua de revisió.
+      const genericWithoutName = found.generic && !hasNamedContact(lead.description);
+      if (lead.reviewOnly || !found.apply || genericWithoutName) {
+        skippedFiltered += 1;
+        continue;
+      }
       email = found.email;
       method = found.method;
-      if (lead.reviewOnly) {
-        status = 'review';
-        review += 1;
-        note = 'Revisió manual: no s’ha confirmat freelance remot o instrucció de CV.';
-      } else if (found.apply || !found.generic) {
-        status = 'pending';
-      } else {
-        status = 'review';
-        review += 1;
-        note = 'Email genèric sense instrucció de CV; revisa’l a mà.';
-      }
+      status = 'pending';
+      note = null;
     } else {
       noEmail += 1;
+      continue;
     }
 
     const id = await insertLead(sql, {
@@ -105,7 +106,7 @@ export async function collectLeads(sql, config, overrides = {}) {
   console.log(
     `Insertats: ${inserted} · ja coneguts: ${skippedKnown} · email ja existent: ${skippedDuplicateEmail}` +
       ` · cooldown ${cfg.domainCooldownDays}d: ${skippedCooldown}` +
-      ` · sense email: ${noEmail} · revisió: ${review}`,
+      ` · descartats pel filtre: ${skippedFiltered} · sense email: ${noEmail} · revisió: ${review}`,
   );
 
   return {
@@ -114,6 +115,7 @@ export async function collectLeads(sql, config, overrides = {}) {
     skippedKnown,
     skippedCooldown,
     skippedDuplicateEmail,
+    skippedFiltered,
     noEmail,
     review,
     platform: 0,

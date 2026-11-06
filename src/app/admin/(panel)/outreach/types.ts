@@ -1,0 +1,20 @@
+export type OutreachContact = {
+  id: number;
+  kind: string;
+  company: string;
+  contact_name: string | null;
+  email: string;
+  domain: string | null;
+  website: string | null;
+  country: string | null;
+  lang: string;
+  status: string;
+  notes: string | null;
+  response: string | null;
+  last_contact_at: string | Date | null;
+  next_follow_up: string | Date | null;
+  resend_id: string | null;
+  sent_at: string | Date | null;
+  created_at: string | Date;
+  updated_at: string | Date;
+};

@@ -45,8 +45,12 @@ export function renderHtmlBody(tpl, vars) {
   const text = renderBody(tpl, vars);
   const index = text.lastIndexOf(SIGNATURE_TEXT);
   const main = index >= 0 ? text.slice(0, index).trimEnd() : text;
+  const after = index >= 0 ? text.slice(index + SIGNATURE_TEXT.length).trim() : '';
   const html = htmlFromText(main, { jobUrl: vars.jobUrl, lang: vars.lang });
-  return `<div style="background:#ffffff;color:#1f2328;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.65;max-width:640px;margin:0 auto;padding:8px 0;">${html}${signatureHtml()}</div>`;
+  const footer = after
+    ? `<div style="margin-top:16px;font-size:13px;line-height:1.55;color:#6b7280;">${htmlFromText(after, { jobUrl: vars.jobUrl, lang: vars.lang })}</div>`
+    : '';
+  return `<div style="background:#ffffff;color:#1f2328;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.65;max-width:640px;margin:0 auto;padding:8px 0;">${html}${signatureHtml()}${footer}</div>`;
 }
 
 export function pickTemplate(templates, segment, lang) {

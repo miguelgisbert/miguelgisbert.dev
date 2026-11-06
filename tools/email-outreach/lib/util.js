@@ -160,10 +160,15 @@ function escapeHtml(value) {
 
 function linkLabel(url, options = {}) {
   if (options.jobUrl && url === options.jobUrl) {
-    return options.lang === 'es' ? 'Veure l’oferta' : 'View the posting';
+    if (options.lang === 'ca') return 'Veure l’oferta';
+    return options.lang === 'es' ? 'Ver la oferta' : 'View the posting';
   }
   if (/\/api\/unsubscribe\?token=/.test(url)) {
-    return options.lang === 'es' ? 'Donar-se de baixa' : 'Unsubscribe';
+    if (options.lang === 'ca') return 'Donar-se de baixa';
+    return options.lang === 'es' ? 'Darse de baja' : 'Unsubscribe';
+  }
+  if (/cal\.com\/miguel-gisbert\/30min/.test(url)) {
+    return options.lang === 'en' ? 'Book a 30-min call' : 'Reservar 30 min';
   }
   try {
     const parsed = new URL(url);

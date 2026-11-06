@@ -12,7 +12,7 @@ export function ScheduleReviewButton({ count }: { count: number }) {
   async function run() {
     if (
       !window.confirm(
-        `Programar ${count} ${count === 1 ? 'lead de revisió' : 'leads de revisió'} per al proper enviament? S’enviaran a les 10:30 del pròxim dia laborable.`,
+        `Programar ${count} ${count === 1 ? 'lead de revisió' : 'leads de revisió'} per al proper enviament? S’enviaran a les 12:00 del pròxim divendres.`,
       )
     ) {
       return;

@@ -1,5 +1,5 @@
 {
-  "days": 14,
+  "days": 7,
   "dailyCap": 30,
   "maxNewLeadsPerRun": 35,
   "domainCooldownDays": 30,
@@ -109,6 +109,9 @@
     "marketing",
     "copywriter",
     "writer",
+    "junior",
+    "entry level",
+    "graduate",
     "recruiter",
     "account executive",
     "customer support"

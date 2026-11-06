@@ -24,12 +24,12 @@ export function CollectLeadsButton() {
       const inserted = result.inserted ?? 0;
       const parts = [`${inserted} ${inserted === 1 ? 'lead nou' : 'leads nous'}`];
       if (result.noEmail) parts.push(`${result.noEmail} sense email`);
-      if (result.review) parts.push(`${result.review} per revisar`);
+      if (result.skippedFiltered) parts.push(`${result.skippedFiltered} descartats pel filtre`);
       if (result.platform) parts.push(`${result.platform} de plataforma`);
       if (result.skippedCooldown) parts.push(`${result.skippedCooldown} en cooldown`);
       setMessage({
         tone: 'ok',
-        text: inserted > 0 ? `${parts.join(' · ')}.` : 'Cerca completada: cap lead nou.',
+        text: `${parts.join(' · ')}.`,
       });
       router.refresh();
     } catch (e) {

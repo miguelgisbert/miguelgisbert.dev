@@ -13,7 +13,9 @@
     "migrate": "node tools/email-outreach/migrate.js",
     "outreach": "node tools/email-outreach/agent.js",
     "outreach:dry": "node tools/email-outreach/agent.js --dry-run",
-    "outreach:collect": "node tools/email-outreach/agent.js --collect-only"
+    "outreach:collect": "node tools/email-outreach/agent.js --collect-only",
+    "outreach:seed": "node tools/email-outreach/seed-outreach.js",
+    "outreach:followup": "node tools/email-outreach/schedule-followups.js"
   },
   "dependencies": {
     "@calcom/embed-react": "^1.5.3",

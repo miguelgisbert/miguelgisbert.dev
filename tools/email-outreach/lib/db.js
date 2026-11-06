@@ -292,6 +292,159 @@ export async function updateTemplate(sql, id, { subject, body }) {
 
 /**
  * @param {import('postgres').Sql} sql
+ * @param {{limit?: number, status?: string|null, q?: string|null, country?: string|null, kind?: string|null}} [opts]
+ */
+export async function listOutreachContacts(sql, { limit = 300, status = null, q = null, country = null, kind = null } = {}) {
+  const term = q ? `%${q.toLowerCase()}%` : null;
+  const countryFilter = country ? country.toLowerCase() : null;
+  return sql`
+    SELECT * FROM outreach_contacts
+    WHERE (${status}::text IS NULL OR status = ${status})
+      AND (${kind}::text IS NULL OR kind = ${kind})
+      AND (${countryFilter}::text IS NULL OR lower(coalesce(country, '')) = ${countryFilter})
+      AND (
+        ${term}::text IS NULL
+        OR lower(company) LIKE ${term}
+        OR lower(coalesce(contact_name, '')) LIKE ${term}
+        OR lower(email) LIKE ${term}
+        OR lower(coalesce(country, '')) LIKE ${term}
+        OR lower(coalesce(notes, '')) LIKE ${term}
+        OR lower(coalesce(response, '')) LIKE ${term}
+      )
+    ORDER BY
+      CASE status
+        WHEN 'follow_up' THEN 0
+        WHEN 'new' THEN 1
+        WHEN 'contacted' THEN 2
+        WHEN 'replied' THEN 3
+        WHEN 'call' THEN 4
+        WHEN 'won' THEN 5
+        WHEN 'lost' THEN 6
+        ELSE 7
+      END,
+      coalesce(next_follow_up, '9999-12-31') ASC,
+      created_at DESC
+    LIMIT ${limit}
+  `;
+}
+
+export async function getOutreachContact(sql, id) {
+  const rows = await sql`SELECT * FROM outreach_contacts WHERE id = ${id} LIMIT 1`;
+  return rows[0] ?? null;
+}
+
+export async function insertOutreachContact(sql, c) {
+  const rows = await sql`
+    INSERT INTO outreach_contacts (
+      kind, company, contact_name, email, domain, website, country, lang, status, notes
+    ) VALUES (
+      ${c.kind || 'agency'}, ${c.company}, ${c.contactName || null}, ${c.email.toLowerCase().trim()},
+      ${c.domain || null}, ${c.website || null}, ${c.country || null}, ${c.lang || 'en'},
+      ${c.status || 'new'}, ${c.notes || null}
+    )
+    ON CONFLICT DO NOTHING
+    RETURNING *
+  `;
+  return rows[0] ?? null;
+}
+
+export async function updateOutreachContact(sql, id, c) {
+  const rows = await sql`
+    UPDATE outreach_contacts SET
+      company = ${c.company},
+      contact_name = ${c.contactName || null},
+      email = ${c.email.toLowerCase().trim()},
+      domain = ${c.domain || null},
+      website = ${c.website || null},
+      country = ${c.country || null},
+      lang = ${c.lang || 'en'},
+      kind = ${c.kind || 'agency'},
+      status = ${c.status || 'new'},
+      notes = ${c.notes || null},
+      response = ${c.response || null},
+      next_follow_up = ${c.nextFollowUp || null},
+      updated_at = now()
+    WHERE id = ${id}
+    RETURNING *
+  `;
+  return rows[0] ?? null;
+}
+
+/**
+ * @param {import('postgres').Sql} sql
+ * @param {number} id
+ * @param {{resendId?: string|null, email?: string|null, domain?: string|null, subject?: string|null}} [opts]
+ */
+export async function markOutreachSent(sql, id, { resendId = null, email = null, domain = null, subject = null } = {}) {
+  await sql.begin(async (tx) => {
+    await tx`
+      UPDATE outreach_contacts
+      SET status = 'contacted', sent_at = now(), last_contact_at = now(),
+          resend_id = ${resendId}, updated_at = now()
+      WHERE id = ${id}
+    `;
+    if (email) {
+      await tx`
+        INSERT INTO sent_emails (email, domain, lead_id, resend_id, subject)
+        VALUES (lower(${email}), lower(${domain || null}), NULL, ${resendId}, ${subject})
+        ON CONFLICT DO NOTHING
+      `;
+    }
+  });
+}
+
+export async function deleteOutreachContact(sql, id) {
+  await sql`DELETE FROM outreach_contacts WHERE id = ${id}`;
+}
+
+export async function outreachDueCount(sql) {
+  const rows = await sql`
+    SELECT count(*)::int AS n FROM outreach_contacts
+    WHERE status IN ('new', 'follow_up')
+      AND (next_follow_up IS NULL OR next_follow_up <= current_date)
+  `;
+  return rows[0]?.n ?? 0;
+}
+
+export async function listOutreachMessages(sql, contactId) {
+  return sql`
+    SELECT * FROM outreach_messages
+    WHERE contact_id = ${contactId}
+    ORDER BY created_at ASC, id ASC
+  `;
+}
+
+/**
+ * @param {import('postgres').Sql} sql
+ * @param {{contactId: number, direction?: string, subject?: string|null, body?: string|null, bodyHtml?: string|null, resendId?: string|null, createdAt?: string|null, scheduledAt?: string|null}} message
+ */
+export async function addOutreachMessage(sql, { contactId, direction = 'inbound', subject = null, body = null, bodyHtml = null, resendId = null, createdAt = null, scheduledAt = null }) {
+  const rows = await sql`
+    INSERT INTO outreach_messages (contact_id, direction, subject, body, body_html, resend_id, scheduled_at, created_at)
+    VALUES (${contactId}, ${direction}, ${subject}, ${body}, ${bodyHtml}, ${resendId}, ${scheduledAt}, coalesce(${createdAt}::timestamptz, now()))
+    ON CONFLICT DO NOTHING
+    RETURNING *
+  `;
+  return rows[0] ?? null;
+}
+
+export async function outreachCountries(sql) {
+  return sql`
+    SELECT DISTINCT country FROM outreach_contacts
+    WHERE country IS NOT NULL AND country <> ''
+    ORDER BY country
+  `;
+}
+
+export async function outreachStats(sql) {
+  const rows = await sql`
+    SELECT status, count(*)::int AS n FROM outreach_contacts GROUP BY status
+  `;
+  return rows;
+}
+
+/**
+ * @param {import('postgres').Sql} sql
  * @returns {Promise<TargetRow[]>}
  */
 export async function getTargets(sql) {

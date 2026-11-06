@@ -1,0 +1,13 @@
+[
+  { "name": "Original Objective", "email": "hello@originalobjective.com", "lang": "en", "country": "UK" },
+  { "name": "Third Eye Open", "email": "hello@thirdeyeopen.io", "lang": "en", "country": "UK" },
+  { "name": "Moon Faced", "email": "info@moonfaced.co.uk", "lang": "en", "country": "UK" },
+  { "name": "Appycodes", "email": "hello@appycodes.com", "lang": "en", "country": "UK" },
+  { "name": "Nextstar", "email": "support@next-star.co.uk", "lang": "en", "country": "UK" },
+  { "name": "FB Nexacore", "email": "info@fnexad.com", "lang": "en", "country": "UK" },
+  { "name": "Konnect247", "email": "info@konnect247.com", "lang": "en", "country": "UK" },
+  { "name": "The Bigger Boat", "email": "ahoy@thebiggerboat.co.uk", "lang": "en", "country": "UK" },
+  { "name": "OpenValue", "email": "info@openvalue.eu", "lang": "en", "country": "Netherlands" },
+  { "name": "required", "email": "team@required.com", "lang": "en", "country": "Switzerland" },
+  { "name": "Riwers", "email": "info@riwers.io", "lang": "en", "country": "Switzerland" }
+]

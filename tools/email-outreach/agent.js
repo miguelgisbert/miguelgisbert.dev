@@ -9,7 +9,7 @@
  * Ús:
  *   node tools/email-outreach/agent.js                  # recull + prepara + envia (autoSend)
  *   node tools/email-outreach/agent.js --dry-run        # recull i prepara, no envia
- *   node tools/email-outreach/agent.js --collect-only   # només recull (cron de les 10:30)
+ *   node tools/email-outreach/agent.js --collect-only   # només recull
  *   node tools/email-outreach/agent.js --no-collect     # només processa pendents (enviament)
  */
 import { readFileSync } from 'node:fs';

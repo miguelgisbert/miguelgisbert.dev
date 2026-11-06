@@ -1,0 +1,129 @@
+[
+  {
+    "name": "Matter of Form",
+    "email": "hello@matterofform.com",
+    "lang": "en",
+    "country": "UK"
+  },
+  {
+    "name": "Kyan",
+    "email": "hello@kyan.com",
+    "lang": "en",
+    "country": "UK"
+  },
+  {
+    "name": "Bit Zesty",
+    "email": "client.services@bitzesty.com",
+    "lang": "en",
+    "country": "UK"
+  },
+  {
+    "name": "Torchbox",
+    "email": "hello@torchbox.com",
+    "lang": "en",
+    "country": "UK"
+  },
+  {
+    "name": "Red Badger",
+    "email": "hello@red-badger.com",
+    "lang": "en",
+    "country": "UK"
+  },
+  {
+    "name": "Made Tech",
+    "email": "hello@madetech.com",
+    "lang": "en",
+    "country": "UK"
+  },
+  {
+    "name": "Unboxed",
+    "email": "hello@unboxed.co",
+    "lang": "en",
+    "country": "UK"
+  },
+  {
+    "name": "SkyDev",
+    "email": "contacto@skydev.es",
+    "lang": "es",
+    "country": "Spain"
+  },
+  {
+    "name": "NodeX",
+    "email": "info@nodex.es",
+    "lang": "es",
+    "country": "Spain"
+  },
+  {
+    "name": "BePand",
+    "email": "hola@bepand.com",
+    "lang": "es",
+    "country": "Spain"
+  },
+  {
+    "name": "Onabitz",
+    "email": "contact@onabitz.com",
+    "lang": "es",
+    "country": "Spain"
+  },
+  {
+    "name": "Beatbcn Ventures",
+    "email": "hello@beatbcn.com",
+    "lang": "en",
+    "country": "Spain",
+    "overlap": "your team"
+  },
+  {
+    "name": "Sindry",
+    "email": "info@sindry.eu",
+    "lang": "es",
+    "country": "Spain"
+  },
+  {
+    "name": "RoviDev Studio",
+    "email": "contacto@rovidev.com",
+    "lang": "es",
+    "country": "Spain"
+  },
+  {
+    "name": "GOLLE IT",
+    "email": "hello@golle-it.de",
+    "lang": "en",
+    "country": "Germany"
+  },
+  {
+    "name": "inviqon",
+    "email": "hello@inviqon.com",
+    "lang": "en",
+    "country": "Germany"
+  },
+  {
+    "name": "Dev Everywhere",
+    "email": "team@dev-everywhere.com",
+    "lang": "en",
+    "country": "Germany"
+  },
+  {
+    "name": "DeSight Studio",
+    "email": "hello@desightstudio.com",
+    "lang": "en",
+    "country": "Germany"
+  },
+  {
+    "name": "NedDev",
+    "email": "info@neddev.com",
+    "lang": "en",
+    "country": "Netherlands"
+  },
+  {
+    "name": "WZ-IT",
+    "email": "info@wz-it.com",
+    "lang": "en",
+    "country": "Germany"
+  },
+  {
+    "name": "Albanite",
+    "email": "info@albanite.com",
+    "lang": "en",
+    "country": "Netherlands"
+  }
+]

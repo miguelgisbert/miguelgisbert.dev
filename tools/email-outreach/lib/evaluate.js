@@ -1,6 +1,7 @@
 import { decodeEntities, stripTags, escRe, detectLang, domainFromUrl, normUrl, shortTitle } from './util.js';
 import { classifySegment } from './render.js';
 import { isBoardHost, companyFromBoardUrl } from './boards.js';
+import { HARD_STACK_RE, hasNonRemoteLocation, isRemoteOnly, stripEmails } from './filters.js';
 
 const seekerRe =
   /\[for hire\]|willing to relocate|location:\s*\S+[\s\S]{0,40}remote:|^\s*seeking (freelance|contract)|^\s*available (for|as) (a )?(freelance|developer|engineer)|hire me|looking for freelance (work|gig|contract|opportunit)|\bhi,? i['’]m\b|\d+\s*\+?\s*years?\s*\|/i;
@@ -76,28 +77,17 @@ export function makeEvaluator(config) {
     // del stack de Miguel (React, Next, Node, TS, JS, Python, full-stack…).
     if (FRAMEWORK_MISMATCH.test(plainTitle) && !FRAMEWORK_FIT.test(plainTitle)) return false;
     const full = `${plainTitle} ${plainDesc}`;
-    if (!includeRe.test(full)) return false;
+    const filterText = stripEmails(full);
+    if (!isRemoteOnly(filterText)) return false;
+    if (hasNonRemoteLocation(filterText)) return false;
+    if (HARD_STACK_RE.test(filterText)) return false;
+    if (!includeRe.test(filterText)) return false;
 
-    const structured = normalizeEmployment(meta.employmentType);
-    if (meta.reviewOnly) {
-      // Cua de revisió: ofertes remotes del stack amb email, però sense
-      // confirmació explícita de freelance. No s'envien automàticament.
-      if (permanentBlockRe.test(full) || notFreelanceBlockRe.test(full)) return false;
-      return true;
-    }
-    if (structured === 'full_time' || structured === 'other') return false;
-
-    if (structured === 'contract') {
-      // Una font que ja declara contract/freelance no necessita la paraula al
-      // text, però seguim rebutjant indefinits, working students i m/f/d.
-      if (permanentBlockRe.test(full) || notFreelanceBlockRe.test(full)) return false;
-      return true;
-    }
-
-    // Sense metadada d'ocupació: el text ha de ser clarament freelance.
-    if (employmentBlockRe.test(full)) return false;
-    const contractHay = `${plainTitle} ${plainDesc.slice(0, CONTRACT_WINDOW)}`;
-    if (!contractTitleRe.test(plainTitle) && !contractDescRe.test(contractHay)) return false;
+    // Acceptem freelance/contract i també full-time, sempre que siga 100%
+    // remot i del stack adequat. Només descartem pràctiques, interns i
+    // modalitats que no tenen sentit per al perfil.
+    if (normalizeEmployment(meta.employmentType) === 'other') return false;
+    if (notFreelanceBlockRe.test(full)) return false;
     return true;
   }
 

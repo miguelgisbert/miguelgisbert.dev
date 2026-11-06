@@ -1,9 +1,15 @@
 import { fetchJson, stripTags } from '../util.js';
 import { extractEmails, isGenericAddress, hasApplyInstruction } from '../scrape.js';
+import { HARD_STACK_RE, hasNonRemoteLocation, isRemoteOnly, stripEmails } from '../filters.js';
 
 // Només publicacions de LinkedIn. Cada consulta ha de portar site:linkedin.com/posts.
 const QUERIES = [
   // Anglès
+  'site:linkedin.com/posts "React" "freelance" "remote"',
+  'site:linkedin.com/posts "React" "contract" "remote" email',
+  'site:linkedin.com/posts "full stack" "freelance" "remote" email',
+  'site:linkedin.com/posts "100% remote" "react" "send your CV"',
+  'site:linkedin.com/posts intitle:remote react "CV"',
   'site:linkedin.com/posts "send your CV to" "full stack"',
   'site:linkedin.com/posts "send your CV to" react',
   'site:linkedin.com/posts "send your CV to" typescript',
@@ -16,6 +22,16 @@ const QUERIES = [
   'site:linkedin.com/posts "remote" "react" "send your CV"',
   'site:linkedin.com/posts "remote" "full stack" "send your CV"',
   'site:linkedin.com/posts "next.js" "freelance" "send your CV"',
+  'site:linkedin.com/posts "react native" "send your CV"',
+  'site:linkedin.com/posts "react native" "freelance" "send your CV"',
+  'site:linkedin.com/posts "python" "send your CV"',
+  'site:linkedin.com/posts "python" "freelance" "send your CV"',
+  'site:linkedin.com/posts "javascript" "send your CV"',
+  'site:linkedin.com/posts "javascript" "freelance" "send your CV"',
+  'site:linkedin.com/posts "100% remote" "send your CV" react',
+  'site:linkedin.com/posts "fully remote" "send your CV" react',
+  'site:linkedin.com/posts "fully remote" "send your CV" "full stack"',
+  'site:linkedin.com/posts "remote first" "send your CV" react',
   'site:linkedin.com/posts "node" "freelance" "send your CV"',
   'site:linkedin.com/posts "typescript" "freelance" "send your CV"',
   'site:linkedin.com/posts "frontend" "freelance" "send your CV"',
@@ -27,6 +43,9 @@ const QUERIES = [
   'site:linkedin.com/posts "programador" "freelance" "envía tu CV"',
   'site:linkedin.com/posts "frontend" "remoto" "envía tu CV"',
   'site:linkedin.com/posts "full stack" "remoto" "envía tu CV"',
+  'site:linkedin.com/posts "100% remoto" "envía tu CV"',
+  'site:linkedin.com/posts "react native" "remoto" "envía tu CV"',
+  'site:linkedin.com/posts "python" "remoto" "envía tu CV"',
   'site:linkedin.com/posts "autónomo" react "envía tu CV"',
   'site:linkedin.com/posts "manda tu CV" react',
   'site:linkedin.com/posts "remoto" "react" "email"',
@@ -70,10 +89,6 @@ const CV_TITLE =
 
 const FREELANCE =
   /\b(?:freelance|freelancer|contractor|contract|aut[oó]nomo|autonomo|por proyecto|project[- ]based|part[- ]time|media jornada)\b/i;
-
-const REMOTE = /\b(?:remote|remoto|teletrabajo|worldwide|anywhere|100% remoto|fully remote)\b/i;
-
-const ONSITE = /\b(?:onsite|on-site|presencial|hybrid|híbrido|hibrido)\b/i;
 
 // El usuario només accepta símbols $ o €. Qualsevol altra moneda (₹, £, ¥, ₽…) descarta.
 // £, GBP i CHF són admesos (UK i Suïssa). La resta de monedes, fora.
@@ -171,6 +186,7 @@ async function serper(query, freshness = 'w') {
 }
 
 async function tavily(query, freshness = 'w') {
+  if (process.env.TAVILY_ENABLED === '0') return null;
   const key = process.env.TAVILY_API_KEY;
   const keyless = process.env.TAVILY_KEYLESS !== '0';
   if (!key && !keyless) return null;
@@ -258,6 +274,11 @@ export async function collect() {
     ...queries.map((query) => ({ query, freshness: 'w' })),
   ];
   const delay = Number(process.env.OUTREACH_SEARCH_DELAY || 1000);
+  const debug = Boolean(process.env.OUTREACH_SEARCH_DEBUG);
+  const rejected = {};
+  const reject = (reason) => {
+    if (debug) rejected[reason] = (rejected[reason] || 0) + 1;
+  };
   const out = [];
   const seenUrls = new Set();
   const seenEmails = new Set();
@@ -272,46 +293,44 @@ export async function collect() {
 
     for (const result of results) {
       const link = result.link || '';
-      if (!isLinkedInPost(link) || seenUrls.has(link)) continue;
+      if (!isLinkedInPost(link) || seenUrls.has(link)) { reject('not-linkedin-or-dupe'); continue; }
 
       const title = cleanTitle(stripTags(result.title || ''));
       const snippet = stripTags(result.snippet || '');
       const text = `${title} ${snippet}`;
-      if (!text.trim()) continue;
-      if (CV_TITLE.test(title) || CLOSED_JOB.test(text) || NON_JOB.test(text)) continue;
-      if (CURRENCY_BAD.test(text)) continue;
-      if (!JOB_INTENT.test(text)) continue;
-      if (!CORE_STACK.test(title) && !CORE_STACK.test(snippet)) continue;
-      if (NON_CORE_STACK.test(title) && !JS_COMPATIBLE.test(title)) continue;
-      if (NON_CORE_STACK.test(text) && !JS_COMPATIBLE.test(text)) continue;
+      const filterText = stripEmails(text);
+      if (!filterText.trim()) { reject('empty'); continue; }
+      if (CV_TITLE.test(title) || CLOSED_JOB.test(text) || NON_JOB.test(text)) { reject('cv-closed-nonjob'); continue; }
+      if (CURRENCY_BAD.test(filterText)) { reject('currency'); continue; }
+      if (!JOB_INTENT.test(filterText)) { reject('no-job-intent'); continue; }
+      if (!CORE_STACK.test(filterText)) { reject('stack'); continue; }
+      if (NON_CORE_STACK.test(filterText) && !JS_COMPATIBLE.test(filterText)) { reject('non-core'); continue; }
+      if (HARD_STACK_RE.test(filterText)) { reject('hard-stack'); continue; }
+      if (!isRemoteOnly(filterText)) { reject('office-or-onsite'); continue; }
+      if (hasNonRemoteLocation(filterText)) { reject('location'); continue; }
 
       const published = linkedinPublished(link);
-      if (!published) continue;
-      if (Date.now() - new Date(published).getTime() > 14 * 86400000) continue;
+      if (!published) { reject('no-date'); continue; }
+      if (Date.now() - new Date(published).getTime() > 7 * 86400000) { reject('old'); continue; }
 
       const email = pickEmail(text);
-      if (!email) continue;
-      if (seenEmails.has(email)) continue;
+      if (!email) { reject('no-email'); continue; }
+      if (seenEmails.has(email)) { reject('dupe-email'); continue; }
 
       const apply = applyNear(text, email);
-      const freelance = FREELANCE.test(text);
-      const remote = REMOTE.test(text);
-      const onsite = ONSITE.test(text);
-
-      // Només remot. Un onsite fora d'Alacant/València no és viable.
-      if (onsite && !/\b(?:alicante|valencia|valència)\b/i.test(text)) continue;
+      const freelance = FREELANCE.test(filterText);
       if (
-        BAD_LOCATION.test(`${text} ${link}`) &&
-        !GLOBAL_AREA.test(text) &&
-        !/\b(?:alicante|valencia|valència)\b/i.test(text)
+        BAD_LOCATION.test(`${filterText} ${link}`) &&
+        !GLOBAL_AREA.test(filterText) &&
+        !/\b(?:alicante|valencia|valència)\b/i.test(filterText)
       ) {
         continue;
       }
 
-      const location = detectLocation(text);
+      const location = detectLocation(filterText);
       const domain = email.split('@')[1]?.toLowerCase() || '';
       const company = companyFromText(text) || domain.split('.')[0] || '';
-      const reviewOnly = !freelance || !remote || onsite || !apply;
+      const reviewOnly = !apply;
       const genericTitle = /posted this|['’]s?\s+Post$|\bposted by\b/i.test(title) || title.length < 18;
       const displayTitle = genericTitle ? snippet.slice(0, 160) : title;
 
@@ -337,5 +356,6 @@ export async function collect() {
     await new Promise((resolve) => setTimeout(resolve, delay));
   }
 
+  if (debug) console.log('[linkedin] descartats', rejected);
   return out;
 }

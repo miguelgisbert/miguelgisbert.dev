@@ -29,15 +29,15 @@ export function loadCv() {
 
 /**
  * @param {import('postgres').Sql|null} sql
- * @param {{to: string, subject: string, text: string, html?: string, tags?: Array<{name: string, value: string}>, unsubscribeUrl?: string|null, idempotencyKey?: string|null}} opts
+ * @param {{to: string, subject: string, text: string, html?: string, tags?: Array<{name: string, value: string}>, unsubscribeUrl?: string|null, idempotencyKey?: string|null, scheduledAt?: string|null, allowResend?: boolean, attachCv?: boolean}} opts
  * @returns {Promise<string|null>}
  */
-export async function sendEmail(sql, { to, subject, text, html, tags = [], unsubscribeUrl = null, idempotencyKey = null }) {
+export async function sendEmail(sql, { to, subject, text, html, tags = [], unsubscribeUrl = null, idempotencyKey = null, scheduledAt = null, allowResend = false, attachCv = true }) {
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error('Falta RESEND_API_KEY');
   if (!EMAIL_RE.test(String(to || ''))) throw new Error(`Adreça destinatària no vàlida: ${to}`);
   if (sql) {
-    if (await hasSentEmail(sql, to)) throw new Error(`Ja s'ha enviat un CV a ${to}; no es repeteix.`);
+    if (!allowResend && await hasSentEmail(sql, to)) throw new Error(`Ja s'ha enviat un CV a ${to}; no es repeteix.`);
     if (await isSuppressed(sql, to, null)) throw new Error(`${to} està a la llista de supressió.`);
   }
   const from = process.env.RESEND_FROM || 'Miguel Gisbert <info@miguelgisbert.dev>';
@@ -63,15 +63,18 @@ export async function sendEmail(sql, { to, subject, text, html, tags = [], unsub
     subject,
     text,
     html: html || htmlFromText(text, { lang: 'en' }),
-    attachments: [
-      {
-        filename: 'Miguel-Gisbert-CV.pdf',
-        content: loadCv(),
-        disposition: 'attachment',
-      },
-    ],
+    attachments: attachCv
+      ? [
+          {
+            filename: 'Miguel-Gisbert-CV.pdf',
+            content: loadCv(),
+            disposition: 'attachment',
+          },
+        ]
+      : undefined,
     tags: tags.length ? tags : undefined,
     headers: Object.keys(headers).length ? headers : undefined,
+    scheduled_at: scheduledAt || undefined,
   };
 
   const res = await fetch('https://api.resend.com/emails', {
