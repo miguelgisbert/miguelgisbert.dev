@@ -11,12 +11,14 @@ export function AdminSelect({
   label,
   options,
   defaultValue = '',
+  onChange,
 }: {
   name: string;
   id?: string;
   label: string;
   options: SelectOption[];
   defaultValue?: string;
+  onChange?: (value: string) => void;
 }) {
   const generated = useId().replace(/:/g, '');
   const baseId = id || `adm-select-${generated}`;
@@ -29,6 +31,10 @@ export function AdminSelect({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const selected = options.find((option) => option.value === value) ?? options[0];
+
+  useEffect(() => {
+    setValue(defaultValue);
+  }, [defaultValue]);
 
   useEffect(() => {
     if (!open) return;
@@ -54,6 +60,7 @@ export function AdminSelect({
     const option = options[index];
     if (!option) return;
     setValue(option.value);
+    onChange?.(option.value);
     setOpen(false);
     requestAnimationFrame(() => triggerRef.current?.focus());
   }

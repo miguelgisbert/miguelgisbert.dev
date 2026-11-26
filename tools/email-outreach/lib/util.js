@@ -170,6 +170,7 @@ function linkLabel(url, options = {}) {
   if (/cal\.com\/miguel-gisbert\/30min/.test(url)) {
     return options.lang === 'en' ? 'Book a 30-min call' : 'Reservar 30 min';
   }
+  if (options.fullUrls) return url;
   try {
     const parsed = new URL(url);
     return parsed.hostname.replace(/^www\./, '');

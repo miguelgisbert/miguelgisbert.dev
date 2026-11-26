@@ -12,12 +12,13 @@ type Item = {
   count?: number;
 };
 
-export function AdminNav({ pending, suppressed, outreachDue }: { pending: number; suppressed: number; outreachDue: number }) {
+export function AdminNav({ pending, suppressed, outreachDue, demosDue }: { pending: number; suppressed: number; outreachDue: number; demosDue: number }) {
   const pathname = usePathname();
   const items: Item[] = [
     { href: '/admin', label: 'Panell', icon: 'dashboard' },
+    { href: '/admin/demos', label: 'Demos', icon: 'target', count: demosDue },
     { href: '/admin/leads', label: 'Leads', icon: 'leads', count: pending },
-    { href: '/admin/outreach', label: 'Contactes', icon: 'target', count: outreachDue },
+    { href: '/admin/outreach', label: 'Contactes', icon: 'mail', count: outreachDue },
     { href: '/admin/suppression', label: 'Supressió', icon: 'shield', count: suppressed },
     { href: '/admin/templates', label: 'Plantilles', icon: 'template' },
   ];
