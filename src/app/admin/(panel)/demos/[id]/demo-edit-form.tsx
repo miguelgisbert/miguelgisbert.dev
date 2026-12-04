@@ -13,7 +13,7 @@ const STATUSES = [
   { value: 'replied', label: 'Ha respost' },
   { value: 'meeting', label: 'Reunió' },
   { value: 'won', label: 'Guanyat' },
-  { value: 'lost', label: 'Perdut' },
+  { value: 'lost', label: 'Rebutjat' },
   { value: 'paused', label: 'Pausat' },
 ];
 

@@ -4,6 +4,7 @@ import { StatusBadge } from '../../_components/StatusBadge';
 import { formatDate } from '../../_components/format';
 import { AdminIcon } from '../../_components/Icons';
 import type { DemoProject } from './types';
+import { ArchiveDemoButton } from './[id]/archive-button';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +15,8 @@ const FILTERS = [
   { value: 'contacted_whatsapp', label: 'WhatsApp' },
   { value: 'replied', label: 'Respostos' },
   { value: 'won', label: 'Guanyats' },
+  { value: 'rejected', label: 'Rebutjats' },
+  { value: 'archived', label: 'Arxivats' },
 ];
 
 function waLink(phone: string | null) {
@@ -37,6 +40,8 @@ export default async function DemosPage({ searchParams }: { searchParams: Promis
   let projects: DemoProject[] = [];
   let stats = {
     total: 0,
+    rejected: 0,
+    archived: 0,
     byStatus: [] as Array<{ status: string; n: number }>,
     email: 0,
     whatsapp: 0,
@@ -65,16 +70,6 @@ export default async function DemosPage({ searchParams }: { searchParams: Promis
   }
 
   const counts = new Map<string, number>(stats.byStatus.map((row) => [row.status, row.n]));
-  const contacted = stats.contacted;
-  const replied = (counts.get('replied') ?? 0) + (counts.get('meeting') ?? 0) + (counts.get('won') ?? 0);
-  const summary = [
-    { label: 'Projectes', value: stats.total },
-    { label: 'Nous', value: counts.get('new') ?? 0 },
-    { label: 'Contactats', value: contacted },
-    { label: 'Respostos', value: replied },
-    { label: 'Guanyats', value: counts.get('won') ?? 0 },
-  ];
-
   return (
     <>
       <header className="adm-head">
@@ -92,15 +87,6 @@ export default async function DemosPage({ searchParams }: { searchParams: Promis
         </div>
       </header>
 
-      <div className="demo-stats">
-        {summary.map((item) => (
-          <div className="demo-stat" key={item.label}>
-            <span>{item.label}</span>
-            <strong>{item.value}</strong>
-          </div>
-        ))}
-      </div>
-
       <nav className="adm-tabs" aria-label="Filtrar projectes per estat">
         {FILTERS.map((item) => {
           const count =
@@ -110,7 +96,11 @@ export default async function DemosPage({ searchParams }: { searchParams: Promis
                 ? stats.email
                 : item.value === 'contacted_whatsapp'
                   ? stats.whatsapp
-                  : counts.get(item.value) ?? 0;
+                  : item.value === 'rejected'
+                    ? stats.rejected
+                    : item.value === 'archived'
+                      ? stats.archived
+                      : counts.get(item.value) ?? 0;
           const href = item.value ? `/admin/demos?status=${item.value}` : '/admin/demos';
           return (
             <Link key={item.value || 'all'} href={href} aria-current={filter === item.value ? 'page' : undefined}>
@@ -182,7 +172,9 @@ export default async function DemosPage({ searchParams }: { searchParams: Promis
                       ) : null}
                       {project.contacted_email ? <StatusBadge status="contacted_email" /> : null}
                       {project.contacted_whatsapp ? <StatusBadge status="contacted_whatsapp" /> : null}
+                      {project.archived_at ? <StatusBadge status="archived" /> : null}
                     </span>
+                    <ArchiveDemoButton id={project.id} archived={Boolean(project.archived_at)} />
                     <Link className="adm-btn ghost small" href={`/admin/demos/${project.id}`}>
                       Obrir <AdminIcon name="arrow" size={12} />
                     </Link>
@@ -195,6 +187,7 @@ export default async function DemosPage({ searchParams }: { searchParams: Promis
           <div className="adm-empty">
             <strong>No hi ha projectes en este filtre.</strong>
             {filter ? 'Torna a “Tots” o sincronitza /demos.' : 'Sincronitza /demos per importar els projectes.'}
+            <p className="adm-muted">Els projectes rebutjats o perduts no apareixen a “Tots”; els tens a la pestanya “Rebutjats”.</p>
           </div>
         )}
       </section>

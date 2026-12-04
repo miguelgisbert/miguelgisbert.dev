@@ -26,6 +26,7 @@ export type DemoProject = {
   whatsapp_body: string | null;
   created_at: string | Date;
   updated_at: string | Date;
+  archived_at: string | Date | null;
 };
 
 export type DemoMessage = {

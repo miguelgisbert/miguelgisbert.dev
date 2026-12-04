@@ -24,22 +24,41 @@ export async function listDemoProjects(sql, { status = null } = {}) {
     ? await sql`
         SELECT * FROM demo_projects
         WHERE contacted_email = true
+          AND archived_at IS NULL
+          AND status NOT IN ('lost', 'rejected')
         ORDER BY updated_at DESC, name ASC
       `
     : status === 'contacted_whatsapp'
       ? await sql`
           SELECT * FROM demo_projects
           WHERE contacted_whatsapp = true
+            AND archived_at IS NULL
+            AND status NOT IN ('lost', 'rejected')
           ORDER BY updated_at DESC, name ASC
         `
-      : status
+      : status === 'rejected'
         ? await sql`
             SELECT * FROM demo_projects
-            WHERE status = ${status}
+            WHERE archived_at IS NULL
+              AND status IN ('lost', 'rejected')
             ORDER BY updated_at DESC, name ASC
           `
-        : await sql`
+        : status === 'archived'
+          ? await sql`
+              SELECT * FROM demo_projects
+              WHERE archived_at IS NOT NULL
+              ORDER BY archived_at DESC, name ASC
+            `
+          : status
+            ? await sql`
+                SELECT * FROM demo_projects
+                WHERE archived_at IS NULL AND status = ${status}
+                ORDER BY updated_at DESC, name ASC
+              `
+            : await sql`
         SELECT * FROM demo_projects
+        WHERE archived_at IS NULL
+          AND status NOT IN ('lost', 'rejected')
         ORDER BY
           CASE status
             WHEN 'new' THEN 0
@@ -113,6 +132,17 @@ export async function updateDemoProject(sql, id, project) {
   return rows[0] || null;
 }
 
+export async function archiveDemoProject(sql, id, archived) {
+  const rows = await sql`
+    UPDATE demo_projects
+    SET archived_at = CASE WHEN ${Boolean(archived)} THEN COALESCE(archived_at, now()) ELSE NULL END,
+        updated_at = now()
+    WHERE id = ${id}
+    RETURNING *
+  `;
+  return rows[0] || null;
+}
+
 export async function markDemoContacted(sql, id, channel) {
   const email = channel === 'email';
   const rows = await sql`
@@ -152,19 +182,27 @@ export async function markDemoReplied(sql, id, { channel = 'email', subject = nu
 
 export async function demoStats(sql) {
   const [rows, totalRows, channelRows] = await Promise.all([
-    sql`SELECT status, count(*)::int AS n FROM demo_projects GROUP BY status`,
-    sql`SELECT count(*)::int AS n FROM demo_projects`,
+    sql`SELECT status, count(*)::int AS n FROM demo_projects WHERE archived_at IS NULL GROUP BY status`,
     sql`
       SELECT
-        count(*) FILTER (WHERE contacted_email)::int AS email,
-        count(*) FILTER (WHERE contacted_whatsapp)::int AS whatsapp,
-        count(*) FILTER (WHERE contacted_email OR contacted_whatsapp)::int AS contacted
+        count(*) FILTER (WHERE archived_at IS NULL AND status NOT IN ('lost', 'rejected'))::int AS total,
+        count(*) FILTER (WHERE archived_at IS NULL AND status IN ('lost', 'rejected'))::int AS rejected,
+        count(*) FILTER (WHERE archived_at IS NOT NULL)::int AS archived
+      FROM demo_projects
+    `,
+    sql`
+      SELECT
+        count(*) FILTER (WHERE archived_at IS NULL AND status NOT IN ('lost', 'rejected') AND contacted_email)::int AS email,
+        count(*) FILTER (WHERE archived_at IS NULL AND status NOT IN ('lost', 'rejected') AND contacted_whatsapp)::int AS whatsapp,
+        count(*) FILTER (WHERE archived_at IS NULL AND status NOT IN ('lost', 'rejected') AND (contacted_email OR contacted_whatsapp))::int AS contacted
       FROM demo_projects
     `,
   ]);
   return {
     byStatus: rows,
-    total: totalRows[0]?.n ?? 0,
+    total: totalRows[0]?.total ?? 0,
+    rejected: totalRows[0]?.rejected ?? 0,
+    archived: totalRows[0]?.archived ?? 0,
     email: channelRows[0]?.email ?? 0,
     whatsapp: channelRows[0]?.whatsapp ?? 0,
     contacted: channelRows[0]?.contacted ?? 0,
@@ -172,7 +210,7 @@ export async function demoStats(sql) {
 }
 
 export async function demoPendingCount(sql) {
-  const rows = await sql`SELECT count(*)::int AS n FROM demo_projects WHERE status = 'new'`;
+  const rows = await sql`SELECT count(*)::int AS n FROM demo_projects WHERE status = 'new' AND archived_at IS NULL`;
   return rows[0]?.n ?? 0;
 }
 

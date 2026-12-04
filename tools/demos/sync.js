@@ -33,8 +33,10 @@ CREATE TABLE IF NOT EXISTS demo_projects (
   email_body             text,
   whatsapp_body          text,
   created_at             timestamptz NOT NULL DEFAULT now(),
-  updated_at             timestamptz NOT NULL DEFAULT now()
+  updated_at             timestamptz NOT NULL DEFAULT now(),
+  archived_at            timestamptz
 );
+ALTER TABLE demo_projects ADD COLUMN IF NOT EXISTS archived_at timestamptz;
 CREATE INDEX IF NOT EXISTS demo_projects_status_idx ON demo_projects (status);
 ALTER TABLE demo_projects ADD COLUMN IF NOT EXISTS contacted_email boolean NOT NULL DEFAULT false;
 ALTER TABLE demo_projects ADD COLUMN IF NOT EXISTS contacted_whatsapp boolean NOT NULL DEFAULT false;

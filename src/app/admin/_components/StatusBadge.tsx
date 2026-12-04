@@ -19,7 +19,8 @@ const META: Record<string, Meta> = {
   replied: { label: 'Ha respost', tone: 'ok', hint: 'Ha contestat; cal continuar la conversa.' },
   call: { label: 'Call', tone: 'ok', hint: 'Reunió concertada.' },
   won: { label: 'Guanyat', tone: 'ok', hint: 'Projecte o col·laboració tancada.' },
-  lost: { label: 'Perdut', tone: 'neutral', hint: 'No ha tirat endavant.' },
+  lost: { label: 'Rebutjat', tone: 'neutral', hint: 'Projecte rebutjat o perdut; no apareix a Tots.' },
+  archived: { label: 'Arxivat', tone: 'neutral', hint: 'Projecte arxivat; no apareix a Tots.' },
   suppressed: { label: 'Suprimit', tone: 'err', hint: 'No s’hi envia res per supressió.' },
   failed: { label: 'Fallit', tone: 'err', hint: 'Resend ha retornat un error en aquest enviament.' },
   guessed: {

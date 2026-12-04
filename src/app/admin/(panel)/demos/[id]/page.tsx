@@ -13,6 +13,8 @@ import { MarkContacted } from './mark-contacted';
 import { DemoReplyForm } from './reply-form';
 import { SendDemoEmail } from './send-email';
 import { CopyButton } from './copy-button';
+import { WhatsAppButton } from './whatsapp-button';
+import { ArchiveDemoButton } from './archive-button';
 import { renderDemoEmail, renderDemoWhatsApp } from '../../../../../../tools/demos/templates.js';
 import type { DemoMessage, DemoProject } from '../types';
 
@@ -59,6 +61,7 @@ export default async function DemoDetailPage({ params }: { params: Promise<{ id:
             </p>
             <p className="adm-varlist">
               <span className="demo-badges">
+                {project.archived_at ? <StatusBadge status="archived" /> : null}
                 <StatusBadge status={project.status} />
                 {project.contacted_email ? <StatusBadge status="contacted_email" /> : null}
                 {project.contacted_whatsapp ? <StatusBadge status="contacted_whatsapp" /> : null}
@@ -70,6 +73,7 @@ export default async function DemoDetailPage({ params }: { params: Promise<{ id:
             </p>
           </div>
           <div className="adm-head-actions demo-head-links">
+            <ArchiveDemoButton id={project.id} archived={Boolean(project.archived_at)} />
             {project.local_url ? (
               <a className="adm-btn ghost small" href={project.local_url} target="_blank" rel="noreferrer">
                 Web local <AdminIcon name="external" size={12} />
@@ -151,14 +155,7 @@ export default async function DemoDetailPage({ params }: { params: Promise<{ id:
                   <CopyButton text={emailText} label="Copiar email" />
                   <CopyButton text={renderedWhatsapp} label="Copiar WhatsApp" />
                   {project.whatsapp ? (
-                    <a
-                      className="adm-btn ghost small"
-                      href={`https://wa.me/${project.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(renderedWhatsapp)}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Obrir WhatsApp <AdminIcon name="external" size={12} />
-                    </a>
+                    <WhatsAppButton phone={project.whatsapp} text={renderedWhatsapp} />
                   ) : null}
                   {project.email ? (
                     <a className="adm-btn ghost small" href={`mailto:${project.email}`}>

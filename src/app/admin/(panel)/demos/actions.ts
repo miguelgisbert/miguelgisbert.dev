@@ -12,6 +12,7 @@ import {
   markDemoContacted,
   markDemoReplied,
   addDemoMessage,
+  archiveDemoProject,
 } from '../../../../../tools/demos/lib/db.js';
 import { sendEmail } from '../../../../../tools/email-outreach/lib/send.js';
 import { renderDemoEmail, renderDemoWhatsApp } from '../../../../../tools/demos/templates.js';
@@ -138,6 +139,21 @@ export async function addDemoReplyFormAction(_prev: ActionResult, formData: Form
     if (!row) return { error: 'Projecte no trobat.' };
     revalidateDemo(id);
     return { ok: 'Resposta registrada.' };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : String(e) };
+  } finally {
+    await closeDemoSql(sql);
+  }
+}
+
+export async function archiveDemoAction(id: number, archived: boolean): Promise<ActionResult> {
+  await guard();
+  const sql = getDemoSql();
+  try {
+    const row = await archiveDemoProject(sql, id, archived);
+    if (!row) return { error: 'Projecte no trobat.' };
+    revalidateDemo(id);
+    return { ok: archived ? 'Projecte arxivat.' : 'Projecte desarxivat.' };
   } catch (e) {
     return { error: e instanceof Error ? e.message : String(e) };
   } finally {
