@@ -256,7 +256,11 @@
     "sending": "Enviando...",
     "send": "Enviar mensaje",
     "success": "¡Mensaje enviado! Te responderé pronto.",
-    "error": "Algo salió mal. Inténtalo de nuevo o escríbeme a"
+    "error": "Algo salió mal. Inténtalo de nuevo o escríbeme a",
+    "invalidName": "Escribe tu nombre.",
+    "invalidEmail": "El correo electrónico no parece válido.",
+    "invalidMessage": "Escribe un mensaje.",
+    "rateLimited": "Has enviado demasiados mensajes seguidos. Espera unos minutos y vuelve a intentarlo."
   },
   "Booking": {
     "bookCall": "Reservar una llamada",

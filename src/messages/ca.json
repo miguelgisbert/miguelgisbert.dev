@@ -256,7 +256,11 @@
     "sending": "Enviant...",
     "send": "Enviar missatge",
     "success": "Missatge enviat! Et respondré aviat.",
-    "error": "Alguna cosa ha fallat. Torna-ho a provar o escriu-me a"
+    "error": "Alguna cosa ha fallat. Torna-ho a provar o escriu-me a",
+    "invalidName": "Escriu el teu nom.",
+    "invalidEmail": "El correu electrònic no sembla vàlid.",
+    "invalidMessage": "Escriu un missatge.",
+    "rateLimited": "Has enviat massa missatges seguits. Espera uns minuts i torna-ho a provar."
   },
   "Booking": {
     "bookCall": "Reservar una trucada",

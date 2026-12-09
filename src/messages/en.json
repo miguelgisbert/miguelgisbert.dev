@@ -256,7 +256,11 @@
     "sending": "Sending...",
     "send": "Send Message",
     "success": "Message sent successfully! I'll get back to you soon.",
-    "error": "Something went wrong. Try again or email me at"
+    "error": "Something went wrong. Try again or email me at",
+    "invalidName": "Please enter your name.",
+    "invalidEmail": "That email address doesn't look valid.",
+    "invalidMessage": "Please enter a message.",
+    "rateLimited": "You've sent too many messages in a row. Please wait a few minutes and try again."
   },
   "Booking": {
     "bookCall": "Book a call",

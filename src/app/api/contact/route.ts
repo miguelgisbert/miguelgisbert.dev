@@ -75,7 +75,7 @@ export async function POST(request: Request) {
   if (!EMAIL_RE.test(email) || email.length > 254) {
     return NextResponse.json({ error: 'invalid_email' }, { status: 400 });
   }
-  if (message.length < 10 || message.length > 5000) {
+  if (!message || message.length > 5000) {
     return NextResponse.json({ error: 'invalid_message' }, { status: 400 });
   }
 
