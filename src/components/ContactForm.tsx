@@ -1,7 +1,6 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import emailjs from '@emailjs/browser'
 import { TextField, Button, Box } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import BookingButton from './BookingButton'
@@ -14,23 +13,31 @@ const ContactForm = () => {
   const form = useRef<HTMLFormElement>(null)
   const [status, setStatus] = useState<Status>('idle')
 
-  const sendEmail = (e: React.FormEvent) => {
+  const sendEmail = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!form.current) return
+    const el = form.current
+    if (!el) return
     setStatus('sending')
-    emailjs
-      .sendForm('service_7514287', 'template_beig3l2', form.current, 'hFqS9l2zhgBOtS0HT')
-      .then(
-        () => {
-          setStatus('success')
-          trackContactForm('success')
-          form.current?.reset()
-        },
-        () => {
-          setStatus('error')
-          trackContactForm('error')
-        },
-      )
+    const data = new FormData(el)
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: String(data.get('from_name') || ''),
+          email: String(data.get('from_email') || ''),
+          message: String(data.get('message') || ''),
+          website: String(data.get('website') || ''),
+        }),
+      })
+      if (!res.ok) throw new Error(`Contact request failed: ${res.status}`)
+      setStatus('success')
+      trackContactForm('success')
+      el.reset()
+    } catch {
+      setStatus('error')
+      trackContactForm('error')
+    }
   }
 
   return (
@@ -53,6 +60,14 @@ const ContactForm = () => {
           className="contact-form"
           sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
         >
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
+          />
           <TextField
             label={t('name')}
             name="from_name"

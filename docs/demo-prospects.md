@@ -17,10 +17,8 @@ Objectiu: negocis amb prou activitat per pagar una web, amb poca presència digi
 | 7 | Electromecànica J.J. Cortes | Taller mecànic | Mutxamel | Sense web localitzada | Negoci establert; revisions i reparacions. |
 | 8 | ReformCaravan | Caravanes i autocaravanes | Mutxamel | Web antiga | Nínxol amb alt valor; galeria i pressupost. |
 | 9 | Fisioteràpia i Rehabilitació Alicia Lara | Fisioteràpia | Mutxamel | Només Facebook | Negoci local amb activitat; web de cites. |
-| 10 | Fisioteràpia 26 | Fisioteràpia | Sant Joan | Sense web localitzada | 5,0 en 22 ressenyes. |
-| 11 | Centre d’Estètica Espert Rojas | Estètica | El Campello | Sense web | 41 ressenyes; tractaments i reserves. |
-| 12 | Centre de Bellesa Namasté | Estètica | El Campello | Booksy/Facebook | 97 ressenyes; molt material visual. |
-| 13 | Beautiful Mirada by Claudia | Estètica | El Campello | Web actual molt millorable | 27 ressenyes; web antiga que es pot refer. |
+| 10 | Centre d’Estètica Espert Rojas | Estètica | El Campello | Sense web | 41 ressenyes; tractaments i reserves. |
+| 11 | Beautiful Mirada by Claudia | Estètica | El Campello | Web actual millorable | 5,0 · 91 ressenyes; molt material visual i xarxes actives. |
 
 ## Contactes
 
@@ -33,10 +31,8 @@ Objectiu: negocis amb prou activitat per pagar una web, amb poca presència digi
 - **Electromecànica J.J. Cortes** — 666 397 707 · C/ Mare de Déu de la Mercè, 95, Mutxamel.
 - **ReformCaravan** — 647 666 753 · Av. Alcoi, CV-773, 88, Mutxamel.
 - **Alicia Lara** — 966 236 942 · Av. Carlos Soler, 77, Mutxamel.
-- **Fisioteràpia 26** — 604 967 965 · Av. Comunitat Valenciana, 26, Sant Joan.
 - **Espert Rojas** — 665 274 003 · Av. Generalitat, 47, El Campello.
-- **Namasté** — 966 371 014 · C/ Vicari Samuel Riquelme, 28, El Campello.
-- **Beautiful Mirada** — reserva per Booksy · Ctra. Benimagrell, 11, El Campello.
+- **Beautiful Mirada** — 622 75 42 29 · Ctra. Benimagrell, 11, Local bajo, El Campello · Instagram @beautiful_mirada.
 
 ## Enllaços clicables
 
@@ -96,28 +92,18 @@ Objectiu: negocis amb prou activitat per pagar una web, amb poca presència digi
 - **Contacte:** [966236942](tel:966236942)
 - **Enllaços:** [Google Maps](https://www.google.com/maps/search/?api=1&query=Fisioter%C3%A0pia+i+Rehabilitaci%C3%B3+Alicia+Lara%2C+Av.+Carlos+Soler%2C+77%2C+Mutxamel) · [Facebook](https://facebook.com/521785614659577)
 
-### 10. Fisioteràpia 26
-
-- **Adreça:** Av. Comunitat Valenciana, 26, Sant Joan
-- **Contacte:** [604967965](tel:604967965)
-- **Enllaços:** [Google Maps](https://www.google.com/maps/search/?api=1&query=Fisioter%C3%A0pia+26%2C+Av.+Comunitat+Valenciana%2C+26%2C+Sant+Joan)
-
-### 11. Centre d’Estètica Espert Rojas
+### 10. Centre d’Estètica Espert Rojas
 
 - **Adreça:** Av. Generalitat, 47, El Campello
 - **Contacte:** [665274003](tel:665274003)
 - **Enllaços:** [Google Maps](https://www.google.com/maps/search/?api=1&query=Centre+d%27Est%C3%A8tica+Espert+Rojas%2C+Av.+Generalitat%2C+47%2C+El+Campello)
 
-### 12. Centre de Bellesa Namasté
+### 11. Beautiful Mirada by Claudia
 
-- **Adreça:** Carrer Vicari Samuel Riquelme, 28, El Campello
-- **Contacte:** [966371014](tel:966371014)
-- **Enllaços:** [Web](http://salondebellazanamaste.booksy.com/) · [Google Maps](https://www.google.com/maps/search/?api=1&query=Centre+de+Bellesa+Namast%C3%A9%2C+Carrer+Vicari+Samuel+Riquelme%2C+28%2C+El+Campello) · [Facebook](https://facebook.com/1452890944957550)
-
-### 13. Beautiful Mirada by Claudia
-
-- **Adreça:** Ctra. Benimagrell, 11, El Campello
-- **Enllaços:** [Web actual](https://claudiaestetica-belleza.com/) · [Google Maps](https://www.google.com/maps/search/?api=1&query=Beautiful+Mirada%2C+Ctra.+Benimagrell%2C+11%2C+El+Campello) · [Booksy](https://booksy.com/es-es/187175_beautiful-mirada-estudio-estetica-san-juan-playa_cuidado-de-la-piel_55519_urbanizacion-els-banyets)
+- **Adreça:** Ctra. Benimagrell, 11, Local bajo, 03560 El Campello
+- **Contacte:** [622754229](tel:622754229)
+- **Horari:** M–V 10:00–20:00 · S 10:00–16:00
+- **Enllaços:** [Web](https://claudiaestetica-belleza.com/) · [Instagram](https://www.instagram.com/beautiful_mirada) · [Facebook](https://www.facebook.com/beautifulmirada) · [Google Maps](https://maps.app.goo.gl/AMdVKa4F3LWjLDn87) · [Booksy](https://booksy.com/es-es/187175_beautiful-mirada-estudio-estetica-san-juan-playa_cuidado-de-la-piel_55519_urbanizacion-els-banyets)
 
 ## Demos locals creades
 
@@ -132,9 +118,7 @@ Servidor local: `cd /home/miguel/dev/demos && python3 -m http.server 8123`
 - [Electromecànica J.J. Cortes](http://localhost:8123/electromecanica-jj-cortes/)
 - [ReformCaravan](http://localhost:8123/reformcaravan/)
 - [Alicia Lara](http://localhost:8123/alicia-lara-fisioterapia/)
-- [Fisioteràpia 26](http://localhost:8123/fisioterapia-26/)
 - [Espert Rojas](http://localhost:8123/espert-rojas/)
-- [Namasté](http://localhost:8123/namaste-el-campello/)
 - [Beautiful Mirada](http://localhost:8123/beautiful-mirada/)
 
 ## Abans d’enviar una demo

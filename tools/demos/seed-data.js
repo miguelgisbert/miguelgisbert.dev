@@ -157,8 +157,8 @@ export const demos = [
   },
   {
     slug: 'beautiful-mirada', name: 'Beautiful Mirada by Claudia', folder: 'beautiful-mirada', city: 'El Campello', price: 580,
-    email: null, whatsapp: null, contactName: null, status: 'new',
-    notes: 'Propuesta 580 € + 58 €/año. Web local y PDF listos para revisar.',
+    email: null, whatsapp: '+34 622 754 229', contactName: null, status: 'new',
+    notes: 'Propuesta 580 € + 58 €/año. Web local y PDF listos para revisar. Ctra. Benimagrell, 11, Local bajo, El Campello. WhatsApp 622 754 229. Instagram @beautiful_mirada. Horario: M–V 10:00–20:00, S 10:00–16:00.',
     demoUrl: 'https://beautiful-mirada.vercel.app/', proposalUrl: 'https://beautiful-mirada.vercel.app/propuesta.pdf',
   },
   {
@@ -174,22 +174,10 @@ export const demos = [
     demoUrl: 'https://alicia-lara-fisioterapia.vercel.app/', proposalUrl: 'https://alicia-lara-fisioterapia.vercel.app/propuesta.pdf',
   },
   {
-    slug: 'fisioterapia-26', name: 'Fisioterapia 26', folder: 'fisioterapia-26', city: 'Sant Joan d’Alacant', price: 580,
-    email: null, whatsapp: '+34 604 967 965', contactName: null, status: 'new',
-    notes: 'Propuesta 580 € + 58 €/año. Web local y PDF listos para revisar.',
-    demoUrl: 'https://fisioterapia-26.vercel.app/', proposalUrl: 'https://fisioterapia-26.vercel.app/propuesta.pdf',
-  },
-  {
     slug: 'espert-rojas', name: 'Centro de Estética Espert Rojas', folder: 'espert-rojas', city: 'El Campello', price: 580,
     email: null, whatsapp: '+34 665 274 003', contactName: null, status: 'new',
     notes: 'Propuesta 580 € + 58 €/año. Web local y PDF listos para revisar.',
     demoUrl: 'https://espert-rojas.vercel.app/', proposalUrl: 'https://espert-rojas.vercel.app/propuesta.pdf',
-  },
-  {
-    slug: 'namaste-el-campello', name: 'Centro de Belleza Namasté', folder: 'namaste-el-campello', city: 'El Campello', price: 580,
-    email: null, whatsapp: '+34 966 371 014', contactName: null, status: 'new',
-    notes: 'Propuesta 580 € + 58 €/año. Web local y PDF listos para revisar.',
-    demoUrl: 'https://namaste-el-campello.vercel.app/', proposalUrl: 'https://namaste-el-campello.vercel.app/propuesta.pdf',
   },
 ];
 
